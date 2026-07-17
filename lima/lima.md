@@ -9,7 +9,7 @@ networking) on a Mac. Issues raised and how Lima addresses each.
   installing Docker inside one would work in principle.
 - But it's oriented around short-lived OCI images, not persistent
   general-purpose boxes you provision and keep around — rough edges expected
-  for a long-lived 3-VM setup. Also Apple Silicon / recent macOS only.
+  for a long-lived 3-VM setup.
 - Lima gives real, persistent, general-purpose Linux VMs (YAML-defined,
   long-lived, SSH-able) — a closer match to "3 VMs with Docker installed."
 
