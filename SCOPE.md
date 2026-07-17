@@ -7,6 +7,7 @@
 ## Problem 1: Cross-VM networking
 - Docker's default bridge network can't do cross-host overlay networking without Swarm (or another overlay tool like Weave/Calico).
 - We don't want to adopt Swarm just for overlay networking.
+- Considered self-managed overlay via WireGuard or VXLAN instead — rejected for now: integrating either with Docker adds more moving parts and more breakage points than it's worth for this small prod.
 - Workaround: bind containers to the host network (`--network host`) instead of Docker's bridge/overlay.
   - No NAT, no virtual network layer — containers are directly on the VM's network.
   - Relies on the VMs being in a private subnet with firewall rules already in place (acceptable for this small prod).
@@ -22,7 +23,3 @@
 
 ## Current leaning
 - Fixed port-per-service (manually assigned, documented per VM) + SD only for host/IP resolution may be the simplest path, avoiding the need for port-aware SD entirely. Not yet decided.
-
-## Out of scope (for now)
-- Kubernetes migration.
-- Docker Swarm / overlay networks.
