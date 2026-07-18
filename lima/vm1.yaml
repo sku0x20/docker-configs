@@ -1,0 +1,6 @@
+# limactl start ./lima/vm1.yaml
+base:
+- template:docker
+
+# networks:
+# - lima: shared
