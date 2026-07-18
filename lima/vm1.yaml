@@ -4,3 +4,6 @@ base:
 
 # networks:
 # - lima: shared
+
+# lima mounts the current user's home dir by default; opt out
+mounts: []
