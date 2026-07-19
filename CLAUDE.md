@@ -9,3 +9,6 @@
 ## Agents
 - Use Opus as the advisor.
 - Use Haiku for subagents.
+
+## Code style
+- Keep comments to one short line, not multi-line blocks.
