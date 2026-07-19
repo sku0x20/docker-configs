@@ -1,8 +1,5 @@
-# Ubuntu VM with rootful docker preinstalled. Trimmed, rootful copy of
-# Lima's built-in template:docker.
-# Skips template:_default/mounts so no mounts are inherited (Lima merges
-# mounts by appending across base layers, so a user override can't clear
-# an inherited mount - see lima's Template.combineMounts()).
+# Ubuntu VM with rootful docker preinstalled.
+# No mounts base (mounts merge by appending, not replacing, across bases).
 
 minimumLimaVersion: 2.1.4
 
