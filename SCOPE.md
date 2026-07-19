@@ -12,8 +12,10 @@
 - Decision: use the `macvlan` (or `ipvlan`) network driver instead.
   - Each container gets its own real, directly-routable IP on the physical LAN — not NAT'd behind the host's IP like the default bridge, and not sharing the host's IP like `--network host`.
   - This gives containers on different VMs direct reachability (like host networking) without the shared-IP/port-collision constraint.
-  - Docker's embedded DNS (127.0.0.11) still resolves container names on macvlan/ipvlan networks, so no extra service-discovery layer is needed for host/IP resolution.
+  - Verified (Lima, 3 VMs, macvlan): Docker's embedded DNS (127.0.0.11) resolves container names by name **within a single VM/daemon** — two containers on the same VM's macvlan network ping each other by name.
+  - Verified: this does NOT extend across VMs — each VM runs its own Docker daemon with its own embedded DNS, so a container on vm2 gets `bad address` resolving a container name that only exists on vm1's daemon. Cross-VM, containers are only reachable by IP (confirmed working, since macvlan puts them on the same physical LAN segment).
+  - Open item: cross-VM name resolution still needs something — options are Swarm (overlay networks span nodes with a cluster-wide embedded DNS, but we're avoiding Swarm), an external DNS/service-discovery layer (e.g. Consul, CoreDNS), or just standardizing on static IPs per service and skipping name resolution across VMs entirely.
   - Open item: confirm the VM's NIC/hypervisor/switch allows the extra MAC addresses macvlan needs (some virtualized/cloud NICs block this); fall back to `ipvlan` (shares the parent's MAC) if not.
 
 ## Current leaning
-- Docker + macvlan (ipvlan as fallback) with Docker's embedded DNS for name resolution. Each service gets its own IP, so ports can stay fixed/well-known per service without cross-VM collisions — no dynamic-port service discovery problem to solve. Not yet decided: macvlan vs ipvlan (pending NIC/hypervisor check).
+- Docker + macvlan (ipvlan as fallback). Within a VM, Docker's embedded DNS resolves container names; across VMs, only IP-based reachability is confirmed — name resolution across VMs is still an open problem (see above). Each service can still get its own fixed IP, avoiding cross-VM port collisions even without cross-VM DNS. Not yet decided: macvlan vs ipvlan (pending NIC/hypervisor check), and how to solve cross-VM name resolution.
