@@ -3,6 +3,8 @@
 # mounts by appending across base layers, so a user override can't clear
 # an inherited mount - see lima's Template.combineMounts()).
 
+minimumLimaVersion: 2.1.4
+
 base:
   - template:_images/ubuntu-lts
 
@@ -12,14 +14,6 @@ containerd:
   user: false
 provision:
   - mode: system
-    # This script defines the host.docker.internal hostname when hostResolver is disabled.
-    # It is also needed for lima 0.8.2 and earlier, which does not support hostResolver.hosts.
-    # Names defined in /etc/hosts inside the VM are not resolved inside containers when
-    # using the hostResolver; use hostResolver.hosts instead (requires lima 0.8.3 or later).
-    script: |
-      #!/bin/sh
-      sed -i 's/host.lima.internal.*/host.lima.internal host.docker.internal/' /etc/hosts
-  - mode: system
     script: |
       #!/bin/bash
       set -eux -o pipefail
@@ -27,7 +21,6 @@ provision:
       export DEBIAN_FRONTEND=noninteractive
       curl -fsSL https://get.docker.com | sh
       # get.docker.com installs rootful docker.service (enabled+started) by default.
-      # Add the lima user to the docker group so the socket forwarded below is usable.
       usermod -aG docker "{{.User}}"
 probes:
   - script: |
