@@ -1,9 +1,8 @@
 # limactl start ./lima/vm1.yaml
 base:
-- template:docker
+- ./docker-custom.yaml
 
 # networks:
 # - lima: shared
 
-# lima mounting the current user's home dir by default; opt out
 mounts: []
