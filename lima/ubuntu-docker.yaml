@@ -36,18 +36,3 @@ probes:
         exit 1
       fi
     hint: See "/var/log/cloud-init-output.log" in the guest
-# Enables reaching the Mac/host from inside a container:
-# host.docker.internal -> host.lima.internal -> VM host
-# hostResolver:
-#   hosts:
-#     host.docker.internal: host.lima.internal
-# portForwards:
-#   - guestSocket: "/var/run/docker.sock"
-#     hostSocket: "{{.Dir}}/sock/docker.sock"
-# message: |
-#   To run `docker` on the host (assumes docker-cli is installed), run the following commands:
-#   ------
-#   docker context create lima-{{.Name}} --docker "host=unix://{{.Dir}}/sock/docker.sock"
-#   docker context use lima-{{.Name}}
-#   docker run hello-world
-#   ------
