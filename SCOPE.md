@@ -8,18 +8,12 @@
 - Docker's default bridge network can't do cross-host overlay networking without Swarm (or another overlay tool like Weave/Calico).
 - We don't want to adopt Swarm just for overlay networking.
 - Considered self-managed overlay via WireGuard or VXLAN instead — rejected: integrating either with Docker adds more moving parts and more breakage points than it's worth for this small prod.
-- Workaround: bind containers to the host network (`--network host`) instead of Docker's bridge/overlay.
-  - No NAT, no virtual network layer — containers are directly on the VM's network.
-  - Relies on the VMs being in a private subnet with firewall rules already in place (acceptable for this small prod).
-  - Constraint: since all containers on a VM share the host's network namespace, every microservice on that VM must bind to a distinct port. No two services on the same VM can use the same port.
-
-## Problem 2: Service discovery (with dynamic ports)
-- SD is still needed because services can be split across VMs (e.g. service on VM2, client on VM1) — clients need to find the right VM/IP.
-- Complication: with host networking, ports become a per-deployment/dynamic detail (not a fixed, well-known port per service), unlike typical SD setups that assume a fixed port and only resolve the host/IP.
-- Open question: does any standard SD mechanism resolve *port* as well as host/IP (dynamic port discovery), or do we have to hardcode ports on the client side and only use SD for host/IP resolution?
-- To research:
-  - Which SD tools support returning host+port together (e.g. Consul service catalog, DNS SRV records, etcd-based discovery) vs. DNS-only (hostname resolution assuming fixed port).
-  - Whether a fixed port-per-service convention (avoiding dynamic ports entirely) simplifies this enough to not need port-aware SD.
+- Considered `--network host` — rejected: every container on a VM shares the host's single IP, forcing manual distinct-port assignment per service per VM, which then complicates service discovery (see below, previously Problem 2).
+- Decision: use the `macvlan` (or `ipvlan`) network driver instead.
+  - Each container gets its own real, directly-routable IP on the physical LAN — not NAT'd behind the host's IP like the default bridge, and not sharing the host's IP like `--network host`.
+  - This gives containers on different VMs direct reachability (like host networking) without the shared-IP/port-collision constraint.
+  - Docker's embedded DNS (127.0.0.11) still resolves container names on macvlan/ipvlan networks, so no extra service-discovery layer is needed for host/IP resolution.
+  - Open item: confirm the VM's NIC/hypervisor/switch allows the extra MAC addresses macvlan needs (some virtualized/cloud NICs block this); fall back to `ipvlan` (shares the parent's MAC) if not.
 
 ## Current leaning
-- Fixed port-per-service (manually assigned, documented per VM) + SD only for host/IP resolution may be the simplest path, avoiding the need for port-aware SD entirely. Not yet decided.
+- Docker + macvlan (ipvlan as fallback) with Docker's embedded DNS for name resolution. Each service gets its own IP, so ports can stay fixed/well-known per service without cross-VM collisions — no dynamic-port service discovery problem to solve. Not yet decided: macvlan vs ipvlan (pending NIC/hypervisor check).
