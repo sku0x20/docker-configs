@@ -25,7 +25,12 @@
 - Decision: write a custom script that watches `docker events` (and `podman events` if we end up on Podman) and maintains a name→IP hosts file, backed by **dnsmasq** as the DNS server.
   - dnsmasq supports `--addn-hosts=<directory>`: files added/changed/removed in that directory are picked up automatically via inotify, no restart or SIGHUP needed — the script only has to write files, dnsmasq handles the rest.
   - Lighter than CoreDNS for this use case: no plugin config, no external backend (etcd/Consul) needed, just a directory of hosts-format files.
-  - Open item: where dnsmasq runs (one per VM vs. one shared instance) and how each VM's Docker daemon is configured to use it for DNS resolution — not yet designed.
+  - Note: neither dnsmasq nor CoreDNS clusters/replicates on its own. dnsmasq is flat-file only — N instances stay in sync only if something pushes the same data to all of them. CoreDNS is the same when using its `file` plugin; it only gets "free" HA if paired with an already-distributed backend like etcd/Consul, which is extra infra we don't need here.
+  - Design:
+    - Docker's embedded DNS (127.0.0.11) already forwards anything it can't resolve locally to the daemon's configured upstream DNS servers (`/etc/docker/daemon.json` `"dns"` key) — so pointing each VM's Docker daemon at dnsmasq as upstream is enough; no extra container-side config needed.
+    - Each VM runs its own watcher script, watching only its own local `docker events` (or `podman events`) — no cross-VM Docker API exposure needed.
+    - Phase 1: single shared dnsmasq instance (on one VM); all 3 watcher scripts push their local updates to it. Accepted trade-off: that VM is a single point of failure for cross-VM resolution (local, same-daemon resolution is unaffected).
+    - Phase 2 (later): dnsmasq per VM, containers query their local instance first; watcher scripts push to all instances (or otherwise replicate) — removes the SPOF, trades it for keeping N copies in sync.
 
 ## Current leaning
-- Docker + macvlan (ipvlan as fallback). Within a VM, Docker's embedded DNS resolves container names; across VMs, a custom events-watcher script + dnsmasq will provide name resolution (see Problem 2). Each service can still get its own fixed IP, avoiding cross-VM port collisions regardless. Not yet decided: macvlan vs ipvlan (pending NIC/hypervisor check), dnsmasq topology (per-VM vs shared), and the events-watcher script implementation.
+- Docker + macvlan (ipvlan as fallback). Within a VM, Docker's embedded DNS resolves container names; across VMs, a per-VM events-watcher script + dnsmasq (single shared instance for now, per-VM later) provides name resolution (see Problem 2). Each service can still get its own fixed IP, avoiding cross-VM port collisions regardless. Not yet decided: macvlan vs ipvlan (pending NIC/hypervisor check), and the events-watcher script implementation.
