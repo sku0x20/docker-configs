@@ -1,5 +1,4 @@
-# Ubuntu VM with rootful docker preinstalled.
-# No mounts base (mounts merge by appending, not replacing, across bases).
+# Trimmed from Lima's built-in template:docker.
 
 minimumLimaVersion: 2.1.4
 
