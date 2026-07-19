@@ -1,6 +1,6 @@
 # limactl start ./lima/vm1.yaml
 base:
-- ./docker-custom.yaml
+- ./ubuntu-docker.yaml
 
 networks:
 - lima: user-v2
