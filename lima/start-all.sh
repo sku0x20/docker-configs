@@ -7,6 +7,7 @@ for name in vm1 vm2 vm3; do
   limactl create -y --name="$name" ./vm.yaml
 done
 
+# Sequential: starting all 3 at once got a VM stuck (empty serial log).
 for name in vm1 vm2 vm3; do
   limactl start "$name"
 done
