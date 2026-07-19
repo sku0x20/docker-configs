@@ -1,13 +1,15 @@
 #!/bin/sh
 set -eu
 
+# Sequential throughout: doing this concurrently across the 3 VMs got one
+# stuck (empty serial log, VZ reports running but the guest never boots).
+
 cd "$(dirname "$0")"
 
 for name in vm1 vm2 vm3; do
   limactl create -y --name="$name" ./vm.yaml
 done
 
-# Sequential: starting all 3 at once got a VM stuck (empty serial log).
 for name in vm1 vm2 vm3; do
   limactl start "$name"
 done
