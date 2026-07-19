@@ -15,8 +15,8 @@ wait
 
 # usermod -aG docker runs during first-boot provisioning, but Lima's SSH
 # control connection is already established by then, so it won't see the
-# new group until restarted.
+# new group until that connection is re-established.
 for name in vm1 vm2 vm3; do
-  limactl restart "$name" &
+  { rm -f ~/.lima/"$name"/ssh.sock; limactl shell "$name" -- true; } &
 done
 wait
