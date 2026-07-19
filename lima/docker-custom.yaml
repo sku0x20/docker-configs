@@ -35,6 +35,8 @@ probes:
         exit 1
       fi
     hint: See "/var/log/cloud-init-output.log" in the guest
+# Enables reaching the Mac/host from inside a container:
+# host.docker.internal -> host.lima.internal -> VM host
 # hostResolver:
 #   hosts:
 #     host.docker.internal: host.lima.internal
