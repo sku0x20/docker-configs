@@ -11,4 +11,4 @@
 - Use Haiku for subagents.
 
 ## Code style
-- Keep comments to one short line, not multi-line blocks.
+- Comments: prefer single line, multi-line ok if needed. Minimal, clean, straightforward, crisp. No gibberish or word salad.
