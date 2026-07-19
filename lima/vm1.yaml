@@ -2,7 +2,7 @@
 base:
 - ./docker-custom.yaml
 
-# networks:
-# - lima: shared
+networks:
+- lima: user-v2
 
 mounts: []
