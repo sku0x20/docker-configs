@@ -1,4 +1,4 @@
-# limactl start ./lima/vm1.yaml
+# limactl start --name=vm1 ./lima/vm.yaml
 base:
 - ./ubuntu-docker.yaml
 
