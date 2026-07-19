@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")"
 
 for name in vm1 vm2 vm3; do
-  limactl start --name="$name" ./vm.yaml
+  limactl start -y --name="$name" ./vm.yaml
 done
 
 # usermod -aG docker runs during first-boot provisioning, but Lima's SSH
