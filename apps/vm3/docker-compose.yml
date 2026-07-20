@@ -5,8 +5,7 @@ services:
     volumes:
       - ./www:/www:ro
     networks:
-      ipvlan0:
-        ipv4_address: 192.168.104.131
+      - ipvlan0
 
 networks:
   ipvlan0:
