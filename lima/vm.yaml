@@ -1,10 +1,9 @@
-# limactl start --name=vm1 ./lima/vm.yaml
 base:
-- ./ubuntu-docker.yaml
+  - ./ubuntu-docker.yaml
 
 networks:
-- lima: user-v2
+  - lima: user-v2
 
 mounts:
-- location: "~/workspace/spikes/docker-configs"
-  writable: false
+  - location: "~/workspace/spikes/docker-configs"
+    writable: false
