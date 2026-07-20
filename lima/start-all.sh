@@ -7,7 +7,13 @@ set -eu
 cd "$(dirname "$0")"
 
 for name in vm1 vm2 vm3; do
-  limactl create -y --name="$name" ./vm.yaml
+  disk="${name}-mongo-disk"
+  if [ ! -d "$HOME/.lima/_disks/$disk" ]; then
+    limactl disk create "$disk" --size 4GiB
+  fi
+  limactl create -y --name="$name" \
+    --set ".additionalDisks += [{\"name\":\"$disk\",\"format\":true,\"fsType\":\"ext4\"}]" \
+    ./vm.yaml
 done
 
 for name in vm1 vm2 vm3; do
