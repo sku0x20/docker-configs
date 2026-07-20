@@ -4,8 +4,10 @@ set -eu
 # Run from inside a VM to join it to an existing swarm as a manager.
 # MANAGER_IP and JOIN_TOKEN come from swarm-init.sh's output.
 
-: "${MANAGER_IP:?set MANAGER_IP to the bootstrap node's advertise IP}"
-: "${JOIN_TOKEN:?set JOIN_TOKEN to the manager join token from swarm-init.sh}"
+if [ -z "${MANAGER_IP:-}" ] || [ -z "${JOIN_TOKEN:-}" ]; then
+  echo "set MANAGER_IP and JOIN_TOKEN (from swarm-init.sh's output)" >&2
+  exit 1
+fi
 
 if docker info 2>/dev/null | grep -q "Swarm: active"; then
   echo "swarm already active on this node"
