@@ -6,8 +6,12 @@ set -eu
 
 cd "$(dirname "$0")"
 
+# Disk name must keep "lima-$disk" <= 16 chars (ext4 label limit) or the
+# label silently truncates, and lima's by-label check then never matches -
+# it reformats (wipes data) on every future attach. See mongoN, not
+# vmN-mongo-disk.
 for name in vm1 vm2 vm3; do
-  disk="${name}-mongo-disk"
+  disk="mongo${name#vm}"
   if [ ! -d "$HOME/.lima/_disks/$disk" ]; then
     limactl disk create "$disk" --size 4GiB
   fi

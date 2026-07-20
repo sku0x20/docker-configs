@@ -10,5 +10,5 @@ for name in vm1 vm2 vm3; do
 done
 
 for name in vm1 vm2 vm3; do
-  limactl disk delete "${name}-mongo-disk" || true
+  limactl disk delete "mongo${name#vm}" || true
 done
