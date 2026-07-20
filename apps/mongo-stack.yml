@@ -6,7 +6,7 @@ services:
     command: ["--replSet", "rs0", "--bind_ip_all"]
     user: "0:0"  # entrypoint chowns bind mount to mongodb, then drops root
     volumes:
-      - /var/lib/mongo1-data:/data/db
+      - /mnt/lima-vm1-mongo-disk:/data/db
     networks:
       - shared
     deploy:
@@ -20,7 +20,7 @@ services:
     command: ["--replSet", "rs0", "--bind_ip_all"]
     user: "0:0"  # entrypoint chowns bind mount to mongodb, then drops root
     volumes:
-      - /var/lib/mongo2-data:/data/db
+      - /mnt/lima-vm2-mongo-disk:/data/db
     networks:
       - shared
     deploy:
@@ -34,7 +34,7 @@ services:
     command: ["--replSet", "rs0", "--bind_ip_all"]
     user: "0:0"  # entrypoint chowns bind mount to mongodb, then drops root
     volumes:
-      - /var/lib/mongo3-data:/data/db
+      - /mnt/lima-vm3-mongo-disk:/data/db
     networks:
       - shared
     deploy:
