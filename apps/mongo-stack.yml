@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: percona/percona-server-mongodb:6.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - shared
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == lima-vm1
+
+networks:
+  shared:
+    external: true
+
+volumes:
+  mongo-data:
