@@ -14,11 +14,17 @@ provision:
     script: |
       #!/bin/bash
       set -eux -o pipefail
-      command -v docker >/dev/null 2>&1 && exit 0
       export DEBIAN_FRONTEND=noninteractive
-      curl -fsSL https://get.docker.com | sh
-      # get.docker.com installs rootful docker.service (enabled+started) by default.
-      usermod -aG docker "{{.User}}"
+      if ! command -v docker >/dev/null 2>&1; then
+        curl -fsSL https://get.docker.com | sh
+        # get.docker.com installs rootful docker.service (enabled+started) by default.
+        usermod -aG docker "{{.User}}"
+      fi
+      mkdir -p /etc/docker
+      cat > /etc/docker/daemon.json <<'JSON'
+      {"userland-proxy": false}
+      JSON
+      systemctl restart docker
 probes:
   - script: |
       #!/bin/bash
