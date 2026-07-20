@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  client:
+    image: busybox
+    command: sleep infinity
+    networks:
+      - shared
+    deploy:
+      replicas: 1
+
+networks:
+  shared:
+    external: true
