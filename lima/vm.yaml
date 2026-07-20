@@ -8,9 +8,6 @@ mounts:
   - location: "~/workspace/spikes/docker-configs"
     writable: false
 
-# Separate attachable disk for stateful workload data, detachable from
-# this VM and reattachable to another (unlike a plain host directory).
-additionalDisks:
-  - name: "{{.Name}}-mongo-disk"
-    format: true
-    fsType: ext4
+# additionalDisks.name can't use {{.Name}} templating (validated before
+# rendering), so per-vm data disks are attached after creation via
+# `limactl edit <name> --set '.additionalDisks += [...]'` instead.
