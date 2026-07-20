@@ -5,4 +5,6 @@ base:
 networks:
 - lima: user-v2
 
-mounts: []
+mounts:
+- location: "~/workspace/spikes/docker-configs"
+  writable: false
