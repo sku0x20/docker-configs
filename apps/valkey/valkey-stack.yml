@@ -2,14 +2,12 @@ version: "3.8"
 
 services:
   # Named by node, not role - role changes on failover.
-  dragonfly1:
-    image: docker.dragonflydb.io/dragonflydb/dragonfly
-    command: ["--port=6379"]
-    user: "0:0"  # entrypoint chowns bind mount to dfly, then drops root
-    ulimits:
-      memlock: -1
+  valkey1:
+    image: valkey/valkey:9.1
+    command: ["--port", "6379"]
+    user: "0:0"  # entrypoint chowns bind mount to valkey, then drops root
     volumes:
-      - /mnt/lima-data1/dragonfly:/data
+      - /mnt/lima-data1/valkey:/data
     networks:
       - shared
     deploy:
@@ -19,14 +17,12 @@ services:
         constraints:
           - node.hostname == lima-vm1
 
-  dragonfly2:
-    image: docker.dragonflydb.io/dragonflydb/dragonfly
-    command: ["--port=6379", "--replicaof=dragonfly1:6379"]
-    user: "0:0"  # entrypoint chowns bind mount to dfly, then drops root
-    ulimits:
-      memlock: -1
+  valkey2:
+    image: valkey/valkey:9.1
+    command: ["--port", "6379", "--replicaof", "valkey1", "6379"]
+    user: "0:0"  # entrypoint chowns bind mount to valkey, then drops root
     volumes:
-      - /mnt/lima-data2/dragonfly:/data
+      - /mnt/lima-data2/valkey:/data
     networks:
       - shared
     deploy:
@@ -36,14 +32,12 @@ services:
         constraints:
           - node.hostname == lima-vm2
 
-  dragonfly3:
-    image: docker.dragonflydb.io/dragonflydb/dragonfly
-    command: ["--port=6379", "--replicaof=dragonfly1:6379"]
-    user: "0:0"  # entrypoint chowns bind mount to dfly, then drops root
-    ulimits:
-      memlock: -1
+  valkey3:
+    image: valkey/valkey:9.1
+    command: ["--port", "6379", "--replicaof", "valkey1", "6379"]
+    user: "0:0"  # entrypoint chowns bind mount to valkey, then drops root
     volumes:
-      - /mnt/lima-data3/dragonfly:/data
+      - /mnt/lima-data3/valkey:/data
     networks:
       - shared
     deploy:
@@ -54,9 +48,9 @@ services:
           - node.hostname == lima-vm3
 
   sentinel1:
-    image: redis:7
+    image: valkey/valkey:9.1
     # sentinel rewrites its config at runtime; configs mount is read-only, so copy it first.
-    command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf"]
+    command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec valkey-sentinel /tmp/sentinel.conf"]
     configs:
       - source: sentinel-conf
         target: /etc/sentinel/sentinel.conf
@@ -69,8 +63,8 @@ services:
           - node.hostname == lima-vm1
 
   sentinel2:
-    image: redis:7
-    command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf"]
+    image: valkey/valkey:9.1
+    command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec valkey-sentinel /tmp/sentinel.conf"]
     configs:
       - source: sentinel-conf
         target: /etc/sentinel/sentinel.conf
@@ -83,8 +77,8 @@ services:
           - node.hostname == lima-vm2
 
   sentinel3:
-    image: redis:7
-    command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf"]
+    image: valkey/valkey:9.1
+    command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec valkey-sentinel /tmp/sentinel.conf"]
     configs:
       - source: sentinel-conf
         target: /etc/sentinel/sentinel.conf
