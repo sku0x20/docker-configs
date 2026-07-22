@@ -1,7 +1,7 @@
 version: "3.8"
 
 services:
-  sentinel1:
+  sentinel:
     image: valkey/valkey:9.1
     # sentinel rewrites its config at runtime; configs mount is read-only, so copy it first.
     command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec valkey-sentinel /tmp/sentinel.conf"]
@@ -11,38 +11,12 @@ services:
     networks:
       - shared
     deploy:
-      replicas: 1
+      replicas: 3
       placement:
-        constraints:
-          - node.hostname == lima-vm1
-
-  sentinel2:
-    image: valkey/valkey:9.1
-    command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec valkey-sentinel /tmp/sentinel.conf"]
-    configs:
-      - source: sentinel-conf
-        target: /etc/sentinel/sentinel.conf
-    networks:
-      - shared
-    deploy:
-      replicas: 1
-      placement:
-        constraints:
-          - node.hostname == lima-vm2
-
-  sentinel3:
-    image: valkey/valkey:9.1
-    command: ["sh", "-c", "cp /etc/sentinel/sentinel.conf /tmp/sentinel.conf && exec valkey-sentinel /tmp/sentinel.conf"]
-    configs:
-      - source: sentinel-conf
-        target: /etc/sentinel/sentinel.conf
-    networks:
-      - shared
-    deploy:
-      replicas: 1
-      placement:
-        constraints:
-          - node.hostname == lima-vm3
+        # no volume, so no hard vm pin - just prefer spreading 1-per-vm,
+        # falling back to co-location if a vm is down, keeping quorum alive.
+        preferences:
+          - spread: node.hostname
 
 configs:
   sentinel-conf:
