@@ -13,7 +13,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.hostname == lima-vm1
+          - node.hostname == lima-vm4  # moved off vm1 after disk relocation
 
   mongo2:
     image: percona/percona-server-mongodb:6.0
