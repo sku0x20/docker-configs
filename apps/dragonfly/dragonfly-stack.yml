@@ -52,7 +52,9 @@ services:
 
   sentinel1:
     image: redis:7
-    command: ["redis-sentinel", "/etc/sentinel/sentinel.conf"]
+    # sentinel resolves the monitor hostname at startup with no retry;
+    # wait for overlay DNS to be ready first or it exits fatally.
+    command: ["sh", "-c", "until getent hosts dragonfly1; do sleep 1; done; exec redis-sentinel /etc/sentinel/sentinel.conf"]
     configs:
       - source: sentinel-conf
         target: /etc/sentinel/sentinel.conf
@@ -66,7 +68,7 @@ services:
 
   sentinel2:
     image: redis:7
-    command: ["redis-sentinel", "/etc/sentinel/sentinel.conf"]
+    command: ["sh", "-c", "until getent hosts dragonfly1; do sleep 1; done; exec redis-sentinel /etc/sentinel/sentinel.conf"]
     configs:
       - source: sentinel-conf
         target: /etc/sentinel/sentinel.conf
@@ -80,7 +82,7 @@ services:
 
   sentinel3:
     image: redis:7
-    command: ["redis-sentinel", "/etc/sentinel/sentinel.conf"]
+    command: ["sh", "-c", "until getent hosts dragonfly1; do sleep 1; done; exec redis-sentinel /etc/sentinel/sentinel.conf"]
     configs:
       - source: sentinel-conf
         target: /etc/sentinel/sentinel.conf
