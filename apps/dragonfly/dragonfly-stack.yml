@@ -3,7 +3,7 @@ version: "3.8"
 services:
   dragonfly:
     image: docker.dragonflydb.io/dragonflydb/dragonfly
-    command: ["--dir", "/data"]
+    user: "0:0"  # entrypoint chowns bind mount to dfly, then drops root
     ulimits:
       memlock: -1
     volumes:
