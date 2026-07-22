@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  dragonfly:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
+    command: ["--dir", "/data"]
+    ulimits:
+      memlock: -1
+    volumes:
+      - /mnt/lima-dragonfly:/data
+    networks:
+      - shared
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == lima-vm4
+
+networks:
+  shared:
+    external: true
