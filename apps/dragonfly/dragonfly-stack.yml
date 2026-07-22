@@ -50,6 +50,52 @@ services:
         constraints:
           - node.hostname == lima-vm3
 
+  sentinel1:
+    image: redis:7
+    command: ["redis-sentinel", "/etc/sentinel/sentinel.conf"]
+    configs:
+      - source: sentinel-conf
+        target: /etc/sentinel/sentinel.conf
+    networks:
+      - shared
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == lima-vm1
+
+  sentinel2:
+    image: redis:7
+    command: ["redis-sentinel", "/etc/sentinel/sentinel.conf"]
+    configs:
+      - source: sentinel-conf
+        target: /etc/sentinel/sentinel.conf
+    networks:
+      - shared
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == lima-vm2
+
+  sentinel3:
+    image: redis:7
+    command: ["redis-sentinel", "/etc/sentinel/sentinel.conf"]
+    configs:
+      - source: sentinel-conf
+        target: /etc/sentinel/sentinel.conf
+    networks:
+      - shared
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == lima-vm3
+
+configs:
+  sentinel-conf:
+    file: ./sentinel.conf
+
 networks:
   shared:
     external: true
