@@ -11,7 +11,7 @@ services:
       - shared
     deploy:
       replicas: 1
-      endpoint_mode: dnsrr  # see SCOPE.md
+      endpoint_mode: dnsrr
       placement:
         constraints:
           - node.hostname == lima-vm1
