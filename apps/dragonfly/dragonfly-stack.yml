@@ -14,7 +14,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.hostname == lima-vm4
+          - node.hostname == lima-vm1
 
 networks:
   shared:
