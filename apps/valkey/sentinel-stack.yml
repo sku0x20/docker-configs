@@ -12,6 +12,7 @@ services:
       - shared
     deploy:
       replicas: 3
+      endpoint_mode: dnsrr  # clients expect individual sentinel addresses, not one VIP
       placement:
         # no volume, so no hard vm pin - just prefer spreading 1-per-vm,
         # falling back to co-location if a vm is down, keeping quorum alive.

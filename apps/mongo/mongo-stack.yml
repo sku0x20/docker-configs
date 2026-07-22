@@ -11,6 +11,7 @@ services:
       - shared
     deploy:
       replicas: 1
+      endpoint_mode: dnsrr  # replica set members are individually addressed, not load-balanced
       placement:
         constraints:
           - node.hostname == lima-vm1
@@ -25,6 +26,7 @@ services:
       - shared
     deploy:
       replicas: 1
+      endpoint_mode: dnsrr
       placement:
         constraints:
           - node.hostname == lima-vm2
@@ -39,6 +41,7 @@ services:
       - shared
     deploy:
       replicas: 1
+      endpoint_mode: dnsrr
       placement:
         constraints:
           - node.hostname == lima-vm3
