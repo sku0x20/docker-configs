@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   mongo1:
-    image: percona/percona-server-mongodb:6.0
+    image: percona/percona-server-mongodb:8.0
     command: ["--replSet", "rs0", "--bind_ip_all"]
     user: "0:0"  # entrypoint chowns bind mount to mongodb, then drops root
     volumes:
@@ -17,7 +17,7 @@ services:
           - node.hostname == lima-vm1
 
   mongo2:
-    image: percona/percona-server-mongodb:6.0
+    image: percona/percona-server-mongodb:8.0
     command: ["--replSet", "rs0", "--bind_ip_all"]
     user: "0:0"  # entrypoint chowns bind mount to mongodb, then drops root
     volumes:
@@ -32,7 +32,7 @@ services:
           - node.hostname == lima-vm2
 
   mongo3:
-    image: percona/percona-server-mongodb:6.0
+    image: percona/percona-server-mongodb:8.0
     command: ["--replSet", "rs0", "--bind_ip_all"]
     user: "0:0"  # entrypoint chowns bind mount to mongodb, then drops root
     volumes:
