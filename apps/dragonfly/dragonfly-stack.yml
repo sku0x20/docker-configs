@@ -7,7 +7,7 @@ services:
     ulimits:
       memlock: -1
     volumes:
-      - /mnt/lima-mongo1/dragonfly:/data
+      - /mnt/lima-data1/dragonfly:/data
     networks:
       - shared
     deploy:
