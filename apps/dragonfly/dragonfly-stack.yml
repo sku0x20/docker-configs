@@ -14,6 +14,7 @@ services:
       - shared
     deploy:
       replicas: 1
+      endpoint_mode: dnsrr  # VIP mode SNATs cross-node connections through the LB sandbox, breaking peer-IP reporting
       placement:
         constraints:
           - node.hostname == lima-vm1
@@ -30,6 +31,7 @@ services:
       - shared
     deploy:
       replicas: 1
+      endpoint_mode: dnsrr
       placement:
         constraints:
           - node.hostname == lima-vm2
@@ -46,6 +48,7 @@ services:
       - shared
     deploy:
       replicas: 1
+      endpoint_mode: dnsrr
       placement:
         constraints:
           - node.hostname == lima-vm3
