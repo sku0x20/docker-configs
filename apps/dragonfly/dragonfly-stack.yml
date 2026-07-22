@@ -1,8 +1,10 @@
 version: "3.8"
 
 services:
-  dragonfly:
+  # Named by node, not role - role changes on failover.
+  dragonfly1:
     image: docker.dragonflydb.io/dragonflydb/dragonfly
+    command: ["--port=6379"]
     user: "0:0"  # entrypoint chowns bind mount to dfly, then drops root
     ulimits:
       memlock: -1
@@ -15,6 +17,38 @@ services:
       placement:
         constraints:
           - node.hostname == lima-vm1
+
+  dragonfly2:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
+    command: ["--port=6379", "--replicaof=dragonfly1:6379"]
+    user: "0:0"  # entrypoint chowns bind mount to dfly, then drops root
+    ulimits:
+      memlock: -1
+    volumes:
+      - /mnt/lima-data2/dragonfly:/data
+    networks:
+      - shared
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == lima-vm2
+
+  dragonfly3:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
+    command: ["--port=6379", "--replicaof=dragonfly1:6379"]
+    user: "0:0"  # entrypoint chowns bind mount to dfly, then drops root
+    ulimits:
+      memlock: -1
+    volumes:
+      - /mnt/lima-data3/dragonfly:/data
+    networks:
+      - shared
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == lima-vm3
 
 networks:
   shared:
